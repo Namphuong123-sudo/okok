@@ -1,0 +1,572 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { 
+  Upload, 
+  FileText, 
+  Mic, 
+  Search, 
+  ChevronDown, 
+  X, 
+  Sparkles,
+  ArrowRight,
+  Briefcase,
+  CheckCircle,
+  AlertCircle,
+  ThumbsUp,
+  ThumbsDown,
+  Lightbulb,
+  Target,
+  ListX,
+  Play,
+  RotateCcw,
+  Award,
+  BookOpen
+} from 'lucide-react';
+
+/**
+ * CV Master Vịt Vàng - Neo-Brutalism Style
+ * Phong cách: Viền đen dày, bóng cứng, màu sắc tương phản cao (Vàng/Trắng/Đen).
+ */
+
+// --- Dữ liệu câu hỏi phỏng vấn ---
+const INTERVIEW_DATA = {
+  "general": {
+    title: "Ngành nghề chung",
+    questions: [
+      "Bạn hãy giới thiệu ngắn gọn về bản thân?",
+      "Điểm mạnh lớn nhất của bạn là gì?",
+      "Điểm yếu của bạn là gì và bạn đang khắc phục nó như thế nào?",
+      "Tại sao bạn lại muốn làm việc tại công ty chúng tôi?",
+      "Bạn thấy mình ở đâu trong 5 năm tới?",
+      "Kể về một lần bạn gặp khó khăn trong công việc và cách giải quyết?",
+      "Bạn thích làm việc độc lập hay làm việc nhóm?",
+      "Bạn mong muốn mức lương bao nhiêu?",
+      "Điều gì thúc đẩy bạn làm việc mỗi ngày?",
+      "Bạn có câu hỏi nào cho chúng tôi không?"
+    ]
+  },
+  "frontend": {
+    title: "Frontend Developer",
+    questions: [
+      "Sự khác biệt giữa `var`, `let` và `const` trong JavaScript là gì?",
+      "Bạn hiểu thế nào về Virtual DOM trong React?",
+      "Làm sao để tối ưu hóa hiệu suất của một trang web (Performance Optimization)?",
+      "Giải thích về CSS Box Model.",
+      "Bạn quản lý State trong ứng dụng lớn như thế nào (Redux, Context API...)?",
+      "Phân biệt Client-side Rendering (CSR) và Server-side Rendering (SSR).",
+      "Bạn xử lý vấn đề tương thích trình duyệt (Cross-browser compatibility) ra sao?",
+      "Promises và Async/Await khác nhau như thế nào?",
+      "Kể về một bug khó nhằn nhất bạn từng gặp ở Frontend và cách fix.",
+      "Bạn có kinh nghiệm gì về Accessibility (a11y) không?"
+    ]
+  },
+  "backend": {
+    title: "Backend Developer",
+    questions: [
+      "Sự khác biệt giữa SQL và NoSQL? Khi nào nên dùng cái nào?",
+      "Giải thích khái niệm RESTful API.",
+      "Làm sao để bảo mật một API (Authentication & Authorization)?",
+      "Bạn hiểu gì về Microservices? Ưu nhược điểm là gì?",
+      "Database Indexing hoạt động như thế nào?",
+      "Làm thế nào để xử lý hàng nghìn request cùng lúc (Scaling)?",
+      "Giải thích khái niệm Dependency Injection.",
+      "Bạn sử dụng Docker/Containerization như thế nào trong công việc?",
+      "Sự khác biệt giữa TCP và UDP?",
+      "Kể về quy trình CI/CD bạn từng tham gia."
+    ]
+  },
+  "uiux": {
+    title: "UI/UX Designer",
+    questions: [
+      "Quy trình thiết kế (Design Process) của bạn là gì?",
+      "Làm sao bạn cân bằng giữa tính thẩm mỹ và tính khả dụng (Usability)?",
+      "Bạn sử dụng công cụ nào để thiết kế (Figma, Sketch, Adobe XD)?",
+      "Kể về một lần bạn phải bảo vệ ý tưởng thiết kế trước khách hàng/team?",
+      "Wireframe và Prototype khác nhau như thế nào?",
+      "Bạn thực hiện User Research như thế nào?",
+      "Hệ thống Design System có vai trò gì?",
+      "Làm sao để thiết kế của bạn tiếp cận được người dùng khiếm thị?",
+      "Bạn đánh giá một thiết kế 'tốt' dựa trên tiêu chí nào?",
+      "Xu hướng UI/UX nào bạn đang quan tâm nhất hiện nay?"
+    ]
+  },
+  "health": {
+    title: "Ngành Sức khỏe",
+    questions: [
+      "Tại sao bạn chọn theo đuổi ngành y tế/sức khỏe?",
+      "Bạn xử lý thế nào khi gặp một bệnh nhân/người nhà bệnh nhân đang tức giận?",
+      "Kể về một tình huống cấp cứu hoặc áp lực cao bạn từng trải qua.",
+      "Làm thế nào để bạn giữ bình tĩnh trong những ca trực kéo dài?",
+      "Quy tắc quan trọng nhất trong y đức đối với bạn là gì?",
+      "Bạn cập nhật kiến thức y khoa mới bằng cách nào?",
+      "Làm sao để giải thích một vấn đề chuyên môn phức tạp cho bệnh nhân hiểu?",
+      "Bạn đã bao giờ mắc sai sót trong công việc chưa? Bạn xử lý nó thế nào?",
+      "Kỹ năng làm việc nhóm quan trọng thế nào trong một ca phẫu thuật/điều trị?",
+      "Bạn chịu đựng áp lực về mặt cảm xúc trong công việc như thế nào?"
+    ]
+  },
+  "teaching": {
+    title: "Giảng dạy & Giáo dục",
+    questions: [
+      "Triết lý giáo dục của bạn là gì?",
+      "Bạn làm thế nào để quản lý một lớp học ồn ào?",
+      "Làm sao để tạo động lực cho một học sinh cá biệt/lười học?",
+      "Bạn ứng dụng công nghệ vào giảng dạy như thế nào?",
+      "Kể về một bài giảng thành công nhất của bạn.",
+      "Bạn xử lý thế nào khi phụ huynh phàn nàn về phương pháp dạy của bạn?",
+      "Làm sao để cá nhân hóa bài giảng cho các trình độ học sinh khác nhau?",
+      "Bạn đánh giá sự tiến bộ của học sinh dựa trên tiêu chí nào ngoài điểm số?",
+      "Bạn làm gì để không bị 'cháy giáo án'?",
+      "Kỹ năng quan trọng nhất của một người giáo viên thời đại 4.0 là gì?"
+    ]
+  }
+};
+
+const App = () => {
+  const [activeTab, setActiveTab] = useState('review'); // 'review' | 'match' | 'interview'
+  
+  // State giả lập dữ liệu
+  const [cvFile, setCvFile] = useState(null);
+  const [jdFile, setJdFile] = useState(null);
+  const [extractedText, setExtractedText] = useState("");
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isMatching, setIsMatching] = useState(false);
+
+  // State cho phần Phỏng vấn
+  const [interviewState, setInterviewState] = useState('idle'); // 'idle' | 'active' | 'completed'
+  const [selectedRole, setSelectedRole] = useState('general');
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [userAnswers, setUserAnswers] = useState({}); // { 0: "Trả lời...", 1: "..." }
+  const [currentAnswer, setCurrentAnswer] = useState("");
+
+  // --- Components tái sử dụng theo style Neo-Brutalism ---
+  const BrutalButton = ({ children, onClick, active, className = "", variant = "primary", disabled = false }) => {
+    const baseStyle = "px-6 py-3 font-bold border-2 border-black rounded-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed";
+    const activeEffect = disabled ? "" : "active:translate-x-1 active:translate-y-1 active:shadow-none";
+    
+    const variants = {
+      primary: "bg-[#FFD54F] hover:bg-[#FFCA28] text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]",
+      secondary: "bg-white hover:bg-gray-50 text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]",
+      ghost: "bg-transparent border-0 shadow-none hover:bg-black/5"
+    };
+
+    if (variant === 'tab') {
+      return (
+        <button 
+          onClick={onClick}
+          className={`${baseStyle} ${active ? 'bg-[#FFD54F] shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]' : 'bg-white shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-2px] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]'} ${className}`}
+        >
+          {children}
+        </button>
+      );
+    }
+
+    return (
+      <button 
+        onClick={onClick}
+        disabled={disabled}
+        className={`${baseStyle} ${variants[variant]} ${activeEffect} ${className}`}
+      >
+        {children}
+      </button>
+    );
+  };
+
+  const BrutalCard = ({ children, className = "", title, action }) => (
+    <div className={`bg-white border-2 border-black rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] overflow-hidden ${className}`}>
+      {(title || action) && (
+        <div className="border-b-2 border-black p-4 flex justify-between items-center bg-[#FFF9C4]">
+          <h3 className="font-bold text-lg flex items-center gap-2">{title}</h3>
+          {action}
+        </div>
+      )}
+      <div className="p-6 h-full">
+        {children}
+      </div>
+    </div>
+  );
+
+  const UploadArea = ({ label, file, setFile, onTextExtract }) => {
+    const fileInputRef = useRef(null);
+    const handleFileChange = (e) => {
+      if (e.target.files && e.target.files[0]) {
+        const selectedFile = e.target.files[0];
+        setFile(selectedFile);
+        setTimeout(() => {
+          if (onTextExtract) onTextExtract(`Đây là nội dung trích xuất từ file ${selectedFile.name}...\n\n- Kỹ năng: React, Node.js\n- Kinh nghiệm: 3 năm\n- Học vấn: Đại học CNTT`);
+        }, 1000);
+      }
+    };
+    return (
+      <div 
+        onClick={() => fileInputRef.current.click()}
+        className="h-full min-h-[200px] border-2 border-dashed border-black bg-gray-50 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-[#FFF9C4] transition-colors group relative overflow-hidden"
+      >
+        <input type="file" ref={fileInputRef} className="hidden" onChange={handleFileChange} accept=".pdf,.doc,.docx,.png,.jpg" />
+        {file ? (
+          <div className="text-center p-4 z-10">
+            <div className="w-16 h-16 bg-[#FFD54F] border-2 border-black rounded-full flex items-center justify-center mx-auto mb-3 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"><FileText size={32} /></div>
+            <p className="font-bold truncate max-w-[200px]">{file.name}</p>
+            <p className="text-xs text-gray-500 mt-1">Click để thay đổi</p>
+          </div>
+        ) : (
+          <div className="text-center p-4 z-10">
+            <div className="w-16 h-16 bg-white border-2 border-black rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"><Upload size={28} /></div>
+            <h4 className="font-bold mb-1">{label || "Tải lên CV"}</h4>
+            <p className="text-sm text-gray-500">PDF, Word, Ảnh</p>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  // --- TAB 1: Đánh giá ---
+  const ReviewTab = () => (
+    <div className="grid grid-cols-1 md:grid-cols-12 gap-6 h-full">
+      <div className="md:col-span-5 h-full">
+        <BrutalCard className="h-full flex flex-col" title="Nguồn dữ liệu">
+          <UploadArea label="Tải lên CV của bạn" file={cvFile} setFile={setCvFile} onTextExtract={setExtractedText} />
+        </BrutalCard>
+      </div>
+      <div className="md:col-span-7 h-full">
+        <BrutalCard className="h-full flex flex-col relative" title="Nội dung trích xuất" action={extractedText && (<button onClick={() => {setCvFile(null); setExtractedText(""); setIsAnalyzing(false)}} className="text-red-500 font-bold text-sm hover:underline flex items-center gap-1"><X size={14}/> Xóa</button>)}>
+          <div className="relative flex-1 h-full flex flex-col">
+            <textarea className="w-full h-full flex-1 p-4 bg-gray-50 border-2 border-black rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-[#FFD54F] font-mono text-sm" placeholder="Nội dung CV sau khi quét sẽ hiện ở đây..." value={extractedText} onChange={(e) => setExtractedText(e.target.value)}></textarea>
+            <div className="mt-4 flex justify-end">
+              <BrutalButton onClick={() => setIsAnalyzing(true)} className="w-full md:w-auto"><Sparkles size={20} />Phân tích ngay</BrutalButton>
+            </div>
+          </div>
+        </BrutalCard>
+      </div>
+      {isAnalyzing && (
+        <div className="md:col-span-12 mt-4 animate-in fade-in slide-in-from-bottom-4 space-y-6">
+          <div className="bg-[#FFF9C4] border-2 border-black p-6 rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+            <h3 className="text-xl font-bold mb-4 flex items-center gap-2 border-b-2 border-black pb-2"><CheckCircle className="text-black" /> Tổng Quan CV</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+               <div className="flex items-center gap-4 bg-white p-4 border-2 border-black rounded-lg">
+                 <div className="text-5xl font-black text-[#FFD54F] drop-shadow-[2px_2px_0_#000]">85</div>
+                 <div><p className="font-bold uppercase text-sm text-gray-500">Điểm tổng thể</p><p className="text-xs font-bold">Rất tiềm năng!</p></div>
+               </div>
+               <div className="bg-white p-4 border-2 border-black rounded-lg">
+                  <p className="text-sm text-gray-500 font-bold uppercase mb-2">Từ khóa nổi bật tìm thấy</p>
+                  <div className="flex flex-wrap gap-2"><span className="bg-[#A7F3D0] border border-black px-2 py-1 rounded text-xs font-bold shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">ReactJS</span><span className="bg-[#A7F3D0] border border-black px-2 py-1 rounded text-xs font-bold shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">Teamwork</span><span className="bg-[#A7F3D0] border border-black px-2 py-1 rounded text-xs font-bold shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">Agile</span></div>
+               </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="bg-white border-2 border-black rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] flex flex-col">
+              <div className="p-4 bg-[#A7F3D0] border-b-2 border-black flex items-center gap-2"><ThumbsUp size={20} className="text-black"/><h4 className="font-bold text-lg">Điểm Mạnh</h4></div>
+              <div className="p-4 space-y-3 flex-1"><ul className="list-disc list-inside space-y-2 text-sm font-medium"><li>Bố cục CV rõ ràng, dễ đọc.</li><li>Sử dụng các động từ mạnh.</li><li>Kỹ năng chuyên môn phù hợp.</li></ul></div>
+            </div>
+            <div className="bg-white border-2 border-black rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] flex flex-col">
+              <div className="p-4 bg-[#FECACA] border-b-2 border-black flex items-center gap-2"><ThumbsDown size={20} className="text-black"/><h4 className="font-bold text-lg">Điểm Yếu</h4></div>
+              <div className="p-4 space-y-3 flex-1"><ul className="list-disc list-inside space-y-2 text-sm font-medium"><li>Thiếu các số liệu định lượng (KPIs).</li><li>Summary chung chung.</li><li>Chưa nổi bật Side projects.</li></ul></div>
+            </div>
+             <div className="bg-white border-2 border-black rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] flex flex-col">
+              <div className="p-4 bg-[#BFDBFE] border-b-2 border-black flex items-center gap-2"><Lightbulb size={20} className="text-black"/><h4 className="font-bold text-lg">Lời Khuyên</h4></div>
+              <div className="p-4 space-y-3 flex-1"><div className="text-sm font-medium space-y-3"><p className="flex gap-2"><ArrowRight size={16} className="text-blue-600 flex-shrink-0 mt-0.5" /><span>Thêm số liệu (VD: "Tăng 20%...").</span></p><p className="flex gap-2"><ArrowRight size={16} className="text-blue-600 flex-shrink-0 mt-0.5" /><span>Viết lại Summary tập trung giá trị.</span></p><p className="flex gap-2"><ArrowRight size={16} className="text-blue-600 flex-shrink-0 mt-0.5" /><span>Bổ sung link GitHub/Portfolio.</span></p></div></div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  // --- TAB 2: So Khớp JD ---
+  const MatchTab = () => (
+    <div className="h-full flex flex-col">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 flex-1 min-h-[400px]">
+        <div className="flex flex-col h-full">
+           <div className="bg-[#FFD54F] border-2 border-black border-b-0 rounded-t-xl px-4 py-2 font-bold flex justify-between items-center"><span>1. CV Của Bạn</span><button onClick={() => setCvFile(null)} className="text-xs underline">Xóa text</button></div>
+           <div className="bg-white border-2 border-black rounded-b-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] p-4 flex-1 flex flex-col gap-4"><UploadArea file={cvFile} setFile={setCvFile} label="Tải lên CV" /><div className="flex-1"><p className="text-xs font-bold mb-1 uppercase text-gray-500">Nội dung trích xuất:</p><textarea className="w-full h-32 p-3 bg-gray-50 border-2 border-black rounded-lg text-sm resize-none" placeholder="Nội dung sẽ hiện ở đây..." defaultValue={cvFile ? "Kỹ năng: React, Node.js..." : ""}></textarea></div></div>
+        </div>
+        <div className="flex flex-col h-full">
+           <div className="bg-[#A7F3D0] border-2 border-black border-b-0 rounded-t-xl px-4 py-2 font-bold flex justify-between items-center"><span>2. JD Tuyển Dụng</span><button onClick={() => setJdFile(null)} className="text-xs underline">Xóa text</button></div>
+           <div className="bg-white border-2 border-black rounded-b-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] p-4 flex-1 flex flex-col gap-4"><UploadArea file={jdFile} setFile={setJdFile} label="Tải lên JD (Mô tả CV)" /><div className="flex-1"><p className="text-xs font-bold mb-1 uppercase text-gray-500">Nội dung trích xuất:</p><textarea className="w-full h-32 p-3 bg-gray-50 border-2 border-black rounded-lg text-sm resize-none" placeholder="Nội dung sẽ hiện ở đây..." defaultValue={jdFile ? "Yêu cầu: 3 năm kinh nghiệm React..." : ""}></textarea></div></div>
+        </div>
+      </div>
+      <div className="mt-8 flex justify-center"><BrutalButton className="w-full md:w-1/3 text-lg py-4" onClick={() => setIsMatching(true)}><ArrowRight size={24} />So sánh ngay</BrutalButton></div>
+      {isMatching && (
+        <div className="mt-10 animate-in fade-in slide-in-from-bottom-4 space-y-6 pb-10">
+          <div className="bg-[#FFF9C4] border-2 border-black p-6 rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="flex items-center gap-4"><div className="w-20 h-20 bg-white border-2 border-black rounded-full flex items-center justify-center shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"><Target size={40} className="text-red-500" /></div><div><h3 className="text-2xl font-black">Mức độ phù hợp</h3><p className="text-gray-600 font-medium">Dựa trên từ khóa & yêu cầu</p></div></div>
+            <div className="flex items-center gap-6"><div className="text-right hidden md:block"><p className="text-sm font-bold text-gray-500 uppercase">Điểm số</p><p className="text-xs text-gray-500">Cần cải thiện thêm</p></div><div className="text-6xl font-black text-black drop-shadow-[4px_4px_0_#FFD54F]">65<span className="text-2xl text-gray-400 font-bold">%</span></div></div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-white border-2 border-black rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] overflow-hidden">
+               <div className="bg-[#FECACA] border-b-2 border-black p-4 flex items-center gap-2"><ListX className="text-black" /><h4 className="font-bold text-lg">Từ khóa còn thiếu</h4></div>
+               <div className="p-6"><p className="text-sm text-gray-600 mb-4 font-medium">CV của bạn chưa xuất hiện những từ khóa quan trọng này trong JD:</p><div className="flex flex-wrap gap-2">{["Docker", "AWS", "English C1", "Microservices", "CI/CD"].map((skill) => (<span key={skill} className="bg-gray-100 border border-black px-3 py-1 rounded-lg text-sm font-bold text-gray-500 line-through decoration-red-500 decoration-2">{skill}</span>))}</div><div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg text-xs font-medium text-red-700 flex gap-2 items-start"><AlertCircle size={14} className="mt-0.5 flex-shrink-0" />Việc thiếu các từ khóa này có thể khiến CV bị loại bởi ATS.</div></div>
+            </div>
+            <div className="bg-white border-2 border-black rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] overflow-hidden">
+               <div className="bg-[#BFDBFE] border-b-2 border-black p-4 flex items-center gap-2"><Lightbulb className="text-black" /><h4 className="font-bold text-lg">Lời khuyên nâng cấp CV</h4></div>
+               <div className="p-6 space-y-4"><div className="flex gap-3"><div className="w-6 h-6 bg-[#FFD54F] border border-black rounded-full flex items-center justify-center flex-shrink-0 font-bold text-xs">1</div><div><p className="font-bold text-sm">Bổ sung kỹ năng Cloud</p><p className="text-xs text-gray-600 mt-1">JD yêu cầu AWS. Hãy liệt kê vào mục Skills nếu bạn có.</p></div></div><div className="flex gap-3"><div className="w-6 h-6 bg-[#FFD54F] border border-black rounded-full flex items-center justify-center flex-shrink-0 font-bold text-xs">2</div><div><p className="font-bold text-sm">Chứng minh Tiếng Anh</p><p className="text-xs text-gray-600 mt-1">Thêm mục "Languages" và ghi rõ trình độ để khớp với "English C1".</p></div></div><div className="flex gap-3"><div className="w-6 h-6 bg-[#FFD54F] border border-black rounded-full flex items-center justify-center flex-shrink-0 font-bold text-xs">3</div><div><p className="font-bold text-sm">Nhấn mạnh kinh nghiệm</p><p className="text-xs text-gray-600 mt-1">Sửa Summary: "Software Engineer với hơn 3 năm kinh nghiệm...".</p></div></div></div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  // --- TAB 3: Phỏng Vấn (ĐÃ NÂNG CẤP) ---
+  const InterviewTab = () => {
+    // 3.1 Màn hình Bắt đầu
+    if (interviewState === 'idle') {
+      return (
+        <div className="flex flex-col items-center justify-center h-full min-h-[500px] animate-in fade-in">
+          <div 
+            onClick={() => setInterviewState('active')}
+            className="bg-white border-2 border-black rounded-full p-8 mb-6 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] relative group cursor-pointer hover:bg-gray-50 transition-colors"
+          >
+            <Mic size={64} className="text-black" />
+            <div className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded border-2 border-black hidden group-hover:block animate-bounce">
+              Start!
+            </div>
+          </div>
+          
+          <h2 className="text-3xl font-black text-center mb-2">Phỏng Vấn Giả Lập</h2>
+          <p className="text-gray-600 text-center max-w-md mb-8 font-medium">
+            Chọn vị trí và "Vịt" sẽ đưa ra 10 câu hỏi chuyên sâu để test bạn ngay lập tức!
+          </p>
+    
+          <div className="w-full max-w-md relative space-y-4">
+            <div>
+              <p className="text-xs font-bold mb-2 uppercase ml-1">Chọn vị trí:</p>
+              <div className="relative">
+                <select 
+                  value={selectedRole}
+                  onChange={(e) => setSelectedRole(e.target.value)}
+                  className="w-full appearance-none bg-white border-2 border-black rounded-lg px-4 py-3 font-bold cursor-pointer hover:bg-gray-50 focus:outline-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:shadow-none active:translate-x-[2px] active:translate-y-[2px] transition-all"
+                >
+                  <option value="general">💼 Ngành nghề chung</option>
+                  <option value="frontend">💻 Frontend Developer</option>
+                  <option value="backend">⚙️ Backend Developer</option>
+                  <option value="uiux">🎨 UI/UX Designer</option>
+                  <option value="health">🏥 Ngành Sức khỏe</option>
+                  <option value="teaching">📚 Giảng dạy & Giáo dục</option>
+                </select>
+                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+            </div>
+            
+            <BrutalButton 
+              className="w-full text-lg" 
+              onClick={() => {
+                setInterviewState('active');
+                setCurrentQuestionIndex(0);
+                setUserAnswers({});
+                setCurrentAnswer("");
+              }}
+            >
+              <Play size={20} /> Bắt đầu Phỏng vấn
+            </BrutalButton>
+          </div>
+        </div>
+      );
+    }
+
+    // 3.2 Màn hình Đang phỏng vấn
+    const questions = INTERVIEW_DATA[selectedRole]?.questions || [];
+    const currentQuestion = questions[currentQuestionIndex];
+    const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+
+    const handleNextQuestion = () => {
+      // Lưu câu trả lời
+      setUserAnswers(prev => ({ ...prev, [currentQuestionIndex]: currentAnswer }));
+      
+      if (currentQuestionIndex < questions.length - 1) {
+        // Chuyển câu tiếp theo
+        setCurrentQuestionIndex(prev => prev + 1);
+        setCurrentAnswer(userAnswers[currentQuestionIndex + 1] || ""); // Load lại nếu đã trả lời (để review)
+      } else {
+        // Kết thúc
+        setInterviewState('completed');
+      }
+    };
+
+    const handlePrevQuestion = () => {
+       if (currentQuestionIndex > 0) {
+         setUserAnswers(prev => ({ ...prev, [currentQuestionIndex]: currentAnswer }));
+         setCurrentQuestionIndex(prev => prev - 1);
+         setCurrentAnswer(userAnswers[currentQuestionIndex - 1] || "");
+       }
+    };
+
+    if (interviewState === 'active') {
+      return (
+        <div className="max-w-3xl mx-auto h-full flex flex-col animate-in slide-in-from-right-8">
+           {/* Progress Bar */}
+           <div className="mb-6">
+             <div className="flex justify-between text-xs font-bold mb-2">
+               <span>Câu hỏi {currentQuestionIndex + 1}/{questions.length}</span>
+               <span>{INTERVIEW_DATA[selectedRole].title}</span>
+             </div>
+             <div className="w-full h-4 bg-white border-2 border-black rounded-full overflow-hidden">
+               <div className="h-full bg-[#FFD54F]" style={{ width: `${progress}%`, transition: 'width 0.3s ease' }}></div>
+             </div>
+           </div>
+
+           {/* Question Card */}
+           <BrutalCard className="flex-1 flex flex-col">
+             <div className="flex-1">
+               <h3 className="text-2xl font-black mb-6 leading-tight">
+                 {currentQuestion}
+               </h3>
+               <textarea
+                 autoFocus
+                 className="w-full h-64 p-4 bg-gray-50 border-2 border-black rounded-lg text-lg resize-none focus:outline-none focus:ring-4 focus:ring-[#FFF9C4] transition-all"
+                 placeholder="Nhập câu trả lời của bạn vào đây..."
+                 value={currentAnswer}
+                 onChange={(e) => setCurrentAnswer(e.target.value)}
+               ></textarea>
+             </div>
+             
+             <div className="mt-6 flex justify-between gap-4">
+                <BrutalButton 
+                  variant="secondary" 
+                  onClick={handlePrevQuestion}
+                  disabled={currentQuestionIndex === 0}
+                  className="w-1/3"
+                >
+                  Quay lại
+                </BrutalButton>
+                <BrutalButton 
+                  onClick={handleNextQuestion}
+                  className="flex-1"
+                  disabled={!currentAnswer.trim()}
+                >
+                  {currentQuestionIndex === questions.length - 1 ? "Hoàn thành & Xem kết quả" : "Câu tiếp theo"} <ArrowRight size={20} />
+                </BrutalButton>
+             </div>
+           </BrutalCard>
+        </div>
+      );
+    }
+
+    // 3.3 Màn hình Kết quả (Completed)
+    if (interviewState === 'completed') {
+      // Giả lập tính điểm (dựa trên độ dài câu trả lời)
+      const answeredCount = Object.keys(userAnswers).length;
+      const totalWords = Object.values(userAnswers).reduce((acc, ans) => acc + ans.split(' ').length, 0);
+      
+      // Logic giả định đơn giản
+      let score = 0;
+      let feedbackTitle = "";
+      let feedbackDesc = "";
+      let feedbackColor = "";
+
+      if (totalWords < 100) {
+        score = 45;
+        feedbackTitle = "Cần cải thiện nhiều";
+        feedbackDesc = "Các câu trả lời của bạn quá ngắn và thiếu chiều sâu. Nhà tuyển dụng cần nghe chi tiết hơn về cách bạn giải quyết vấn đề (STAR method).";
+        feedbackColor = "bg-[#FECACA]";
+      } else if (totalWords < 300) {
+        score = 70;
+        feedbackTitle = "Khá tốt, nhưng chưa đủ";
+        feedbackDesc = "Bạn đã trả lời đúng trọng tâm nhưng còn thiếu các ví dụ cụ thể minh họa. Hãy thêm các dẫn chứng thực tế từ kinh nghiệm cũ.";
+        feedbackColor = "bg-[#BFDBFE]";
+      } else {
+        score = 92;
+        feedbackTitle = "Tuyệt vời! Sẵn sàng chiến";
+        feedbackDesc = "Câu trả lời của bạn rất chi tiết và thể hiện rõ tư duy chuyên môn. Bạn rất phù hợp với vị trí này!";
+        feedbackColor = "bg-[#A7F3D0]";
+      }
+
+      return (
+        <div className="max-w-4xl mx-auto animate-in zoom-in-95 space-y-8 pb-10">
+          <div className="text-center">
+            <h2 className="text-3xl font-black mb-2">Kết Quả Phỏng Vấn</h2>
+            <p className="text-gray-500 font-bold">Vị trí: {INTERVIEW_DATA[selectedRole].title}</p>
+          </div>
+
+          {/* Score Card */}
+          <div className="bg-[#FFF9C4] border-2 border-black p-8 rounded-xl shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] flex flex-col md:flex-row items-center justify-between gap-8">
+             <div className="flex items-center gap-6">
+                <div className="relative w-32 h-32 flex items-center justify-center">
+                  <div className="absolute inset-0 bg-white rounded-full border-4 border-black"></div>
+                  <span className="relative text-5xl font-black z-10">{score}</span>
+                </div>
+                <div className="text-left">
+                  <h3 className="text-2xl font-black">{feedbackTitle}</h3>
+                  <p className="text-gray-700 mt-1 max-w-md">{feedbackDesc}</p>
+                </div>
+             </div>
+             
+             <div className="flex gap-2">
+                <BrutalButton onClick={() => {
+                   setInterviewState('idle');
+                   setUserAnswers({});
+                   setCurrentQuestionIndex(0);
+                }}>
+                   <RotateCcw size={20} /> Làm lại
+                </BrutalButton>
+             </div>
+          </div>
+
+          {/* Chi tiết Feedback */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+             <div className="bg-white border-2 border-black rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] flex flex-col overflow-hidden">
+                <div className="bg-[#A7F3D0] border-b-2 border-black p-4 flex items-center gap-2"><Award className="text-black" /><h4 className="font-bold text-lg">Điểm bạn đã làm tốt</h4></div>
+                <div className="p-6">
+                  <ul className="space-y-3">
+                    <li className="flex gap-2 items-start"><CheckCircle size={20} className="text-green-600 mt-0.5 shrink-0"/> <span className="text-sm font-medium">Bạn đã hoàn thành đủ {questions.length} câu hỏi.</span></li>
+                    <li className="flex gap-2 items-start"><CheckCircle size={20} className="text-green-600 mt-0.5 shrink-0"/> <span className="text-sm font-medium">Tư duy phản biện tốt ở các câu hỏi tình huống.</span></li>
+                    {score > 80 && <li className="flex gap-2 items-start"><CheckCircle size={20} className="text-green-600 mt-0.5 shrink-0"/> <span className="text-sm font-medium">Sử dụng từ vựng chuyên ngành chính xác.</span></li>}
+                  </ul>
+                </div>
+             </div>
+
+             <div className="bg-white border-2 border-black rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] flex flex-col overflow-hidden">
+                <div className="bg-[#FECACA] border-b-2 border-black p-4 flex items-center gap-2"><BookOpen className="text-black" /><h4 className="font-bold text-lg">Cần cải thiện</h4></div>
+                <div className="p-6">
+                   <ul className="space-y-3">
+                    <li className="flex gap-2 items-start"><AlertCircle size={20} className="text-red-600 mt-0.5 shrink-0"/> <span className="text-sm font-medium">Cấu trúc câu trả lời: Nên áp dụng mô hình S.T.A.R (Situation - Task - Action - Result).</span></li>
+                    <li className="flex gap-2 items-start"><AlertCircle size={20} className="text-red-600 mt-0.5 shrink-0"/> <span className="text-sm font-medium">Tránh dùng các từ ngữ quá chung chung như "tôi làm việc chăm chỉ", hãy chứng minh bằng số liệu.</span></li>
+                  </ul>
+                </div>
+             </div>
+          </div>
+
+          {/* Review lại câu trả lời */}
+          <div className="bg-white border-2 border-black rounded-xl p-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+             <h3 className="font-bold text-xl mb-4 border-b-2 border-gray-100 pb-2">Review câu trả lời của bạn</h3>
+             <div className="space-y-6">
+               {questions.map((q, idx) => (
+                 <div key={idx} className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                   <p className="font-bold text-sm mb-2 text-gray-500">Câu {idx + 1}: {q}</p>
+                   <p className="text-gray-800 italic">"{userAnswers[idx]}"</p>
+                 </div>
+               ))}
+             </div>
+          </div>
+
+        </div>
+      );
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F0EAD6] p-4 md:p-8 font-sans text-slate-900 overflow-y-auto">
+      <div className="max-w-6xl mx-auto space-y-8">
+        <header className="flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="bg-white border-2 border-black px-6 py-3 rounded-full shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] flex items-center gap-3"><div className="w-8 h-8 bg-[#FFD54F] border-2 border-black rounded flex items-center justify-center"><Briefcase size={18} className="text-black"/></div><h1 className="text-xl font-black tracking-tight">CV Master <span className="text-[#F59E0B]">VịtVàng</span></h1></div>
+          <div className="flex gap-3"><div className="bg-white border-2 border-black px-3 py-1 rounded-full text-xs font-bold shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">v2.0 Neo-Brutalism</div><div className="flex gap-2"><button className="w-8 h-8 bg-white border-2 border-black rounded-full flex items-center justify-center hover:bg-gray-100"><span className="font-bold">?</span></button></div></div>
+        </header>
+
+        <nav className="flex flex-wrap gap-4 md:gap-6 justify-center md:justify-start">
+          <BrutalButton variant="tab" active={activeTab === 'review'} onClick={() => setActiveTab('review')}><FileText size={18} />1. Đánh giá</BrutalButton>
+          <BrutalButton variant="tab" active={activeTab === 'match'} onClick={() => setActiveTab('match')}><Search size={18} />2. So khớp JD</BrutalButton>
+          <BrutalButton variant="tab" active={activeTab === 'interview'} onClick={() => setActiveTab('interview')}><Mic size={18} />3. Phỏng vấn</BrutalButton>
+        </nav>
+
+        <main className="min-h-[600px]">
+          {activeTab === 'review' && <ReviewTab />}
+          {activeTab === 'match' && <MatchTab />}
+          {activeTab === 'interview' && <InterviewTab />}
+        </main>
+
+        <footer className="text-center text-gray-500 text-sm font-bold pt-8 pb-8">© 2025 CV Master Vịt Vàng. Built with Neo-Brutalism Style.</footer>
+      </div>
+    </div>
+  );
+};
+
+export default App;
